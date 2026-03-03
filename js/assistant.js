@@ -220,7 +220,7 @@ const processQuestion = async (question) => {
     container.insertAdjacentHTML(
       "beforeend",
       `<div class="chat-bubble ai">
-        Hey there! 👋 Ask me about my projects, skills, or experience.
+        Hey there! 👋 Ask me about my projects, skills, experience, or contact details.
       </div>`
     );
     scrollChat();
@@ -228,67 +228,120 @@ const processQuestion = async (question) => {
   }
 
   /* ============================
-     Instant Portfolio Handling
+     PROJECTS (Dynamic)
   ============================ */
 
   if (q.includes("project")) {
-    container.insertAdjacentHTML(
-      "beforeend",
-      `<div class="chat-bubble ai">
-        Here are some of my key projects:
-        <br><br>
-        • Face De-duplication & User Authentication  
-        • Sales Data Analysis (SQL + Power BI)  
-        • Placement Analysis Dashboard  
-        • AI Interview Simulation Assistant  
-        <br><br>
-        Would you like details about any specific project?
-      </div>`
-    );
+
+    const projects = knowledgeCache.projects?.projects || [];
+
+    let html = `<div class="chat-bubble ai"><strong>Here are my key projects:</strong><br><br>`;
+
+    projects.slice(0, 5).forEach(p => {
+      html += `
+        <strong>${p.name}</strong><br>
+        ${p.problem}<br>
+        <em>Tech:</em> ${p.tech.join(", ")}<br><br>
+      `;
+    });
+
+    html += `Would you like details about any specific one?</div>`;
+
+    container.insertAdjacentHTML("beforeend", html);
     scrollChat();
     return;
   }
+
+  /* ============================
+     SKILLS (Dynamic)
+  ============================ */
 
   if (q.includes("skill")) {
-    container.insertAdjacentHTML(
-      "beforeend",
-      `<div class="chat-bubble ai">
-        My core skills include:
-        <br><br>
-        • Python (ML, APIs, Data Analysis)  
-        • SQL & Data Warehousing  
-        • Machine Learning (Regression, Classification, Clustering)  
-        • Power BI & Data Visualization  
-        • LLM Integration & RAG Systems
-      </div>`
-    );
+
+    const skills = knowledgeCache.skills?.skills || {};
+
+    let html = `<div class="chat-bubble ai"><strong>My Skills:</strong><br><br>`;
+
+    Object.keys(skills).forEach(category => {
+      html += `<strong>${category.replace(/_/g, " ")}</strong>:<br>`;
+      html += `${skills[category].join(", ")}<br><br>`;
+    });
+
+    html += `</div>`;
+
+    container.insertAdjacentHTML("beforeend", html);
     scrollChat();
     return;
   }
+
+  /* ============================
+     EXPERIENCE (Dynamic)
+  ============================ */
 
   if (q.includes("experience")) {
-    container.insertAdjacentHTML(
-      "beforeend",
-      `<div class="chat-bubble ai">
-        I have hands-on experience building AI systems, data pipelines, dashboards,
-        and full-stack ML integrations — including model serving and deployment.
-      </div>`
-    );
+
+    const experience = knowledgeCache.experience?.experience || [];
+
+    let html = `<div class="chat-bubble ai"><strong>Professional Experience:</strong><br><br>`;
+
+    experience.forEach(exp => {
+      html += `
+        <strong>${exp.role}</strong> – ${exp.company}<br>
+        <em>${exp.period}</em><br>
+        ${exp.details}<br><br>
+      `;
+    });
+
+    html += `</div>`;
+
+    container.insertAdjacentHTML("beforeend", html);
     scrollChat();
     return;
   }
 
+  /* ============================
+     ABOUT (Dynamic)
+  ============================ */
+
+  if (q.includes("about")) {
+
+    const about = knowledgeCache.about?.about;
+
+    if (about) {
+      container.insertAdjacentHTML(
+        "beforeend",
+        `<div class="chat-bubble ai">
+          <strong>${about.name}</strong><br>
+          ${about.title}<br><br>
+          Focus Areas: ${about.focus.join(", ")}<br><br>
+          Goal: ${about.goal}
+        </div>`
+      );
+    }
+
+    scrollChat();
+    return;
+  }
+
+  /* ============================
+     CONTACT (Dynamic)
+  ============================ */
+
   if (q.includes("contact")) {
-    container.insertAdjacentHTML(
-      "beforeend",
-      `<div class="chat-bubble ai">
-        You can reach me via:
-        <br><br>
-        📧 Email: yashchhatbar@example.com  
-        💼 LinkedIn: linkedin.com/in/yashchhatbar  
-        💻 GitHub: github.com/yashchhatbar
-      </div>`
-    );
+
+    const contact = knowledgeCache.contact?.contact;
+
+    if (contact) {
+      container.insertAdjacentHTML(
+        "beforeend",
+        `<div class="chat-bubble ai">
+          📧 Email: ${contact.email}<br>
+          💼 LinkedIn: <a href="${contact.linkedin}" target="_blank">${contact.linkedin}</a><br>
+          💻 GitHub: <a href="${contact.github}" target="_blank">${contact.github}</a>
+        </div>`
+      );
+    }
+
     scrollChat();
     return;
   }
@@ -302,6 +355,7 @@ const processQuestion = async (question) => {
   scrollChat();
 
   try {
+
     const response = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -324,7 +378,6 @@ const processQuestion = async (question) => {
 
   scrollChat();
 };
-
 
 /* ================================
 Events
