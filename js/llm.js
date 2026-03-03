@@ -1,6 +1,3 @@
-// This module connects the frontend to the deployed FastAPI backend
-// Heavy LLM + RAG processing happens server-side.
-
 let visitorMode = "general";
 
 /* =================================
@@ -13,27 +10,15 @@ const BACKEND_URL =
     : "https://yashchhatbar-github-io-backend.onrender.com";
 
 
-/* =================================
-Set Visitor Mode
-================================= */
-
 export const setVisitorMode = (mode) => {
   visitorMode = mode;
 };
 
 
-/* =================================
-Initialize Context
-================================= */
-
 export const initializeContext = () => {
-  // Context handled by backend RAG service
+  // Context handled by backend
 };
 
-
-/* =================================
-Load Model (Backend Ready Check)
-================================= */
 
 export const loadModel = async (progressCallback = () => {}) => {
   progressCallback({
@@ -42,29 +27,17 @@ export const loadModel = async (progressCallback = () => {}) => {
 };
 
 
-/* =================================
-Generate Response
-================================= */
-
 export const generateResponse = async (message, streamCallback) => {
 
   const userMessage = message.trim().toLowerCase();
-
-  /* =================================
-     ⚡ Instant Small Talk Handling
-  ================================= */
 
   if (["hi", "hello", "hey"].includes(userMessage)) {
     streamCallback("Hey there! 👋 Ask me about Yash's projects, skills, or experience.");
     return;
   }
 
-  /* =================================
-     Backend Call (with timeout)
-  ================================= */
-
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000); // 15s max
+  const timeout = setTimeout(() => controller.abort(), 15000);
 
   try {
 
@@ -76,7 +49,7 @@ export const generateResponse = async (message, streamCallback) => {
       body: JSON.stringify({
         message: message,
         mode: visitorMode,
-        max_tokens: 200   // 🔥 Speed improvement
+        max_tokens: 200
       }),
       signal: controller.signal
     });
