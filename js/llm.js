@@ -1,35 +1,40 @@
-// This module acts as a bridge to the Python FastAPI backend
-// so the heavy LLM execution happens on the server rather than the browser.
+// This module connects the frontend to the deployed FastAPI backend
+// Heavy LLM + RAG processing happens server-side.
 
 let visitorMode = "general";
+
+// 🔥 IMPORTANT: Production Backend URL
+const BACKEND_URL =
+  window.location.hostname === "localhost"
+    ? "http://localhost:8000"
+    : "https://yashchhatbar-github-io-backend.onrender.com";
 
 export const setVisitorMode = (mode) => {
   visitorMode = mode;
 };
 
-export const initializeContext = (contextText) => {
-  // Context mapping is handled by the backend RAG service
+export const initializeContext = () => {
+  // Context is handled fully by backend RAG service
 };
 
-export const loadModel = async (progressCallback = () => { }) => {
-  // The backend model is loaded on the server
-  // This just ensures the UI proceeds without delay
+export const loadModel = async (progressCallback = () => {}) => {
   progressCallback({
-    text: "Backend AI model is active."
+    text: "Connected to AI backend successfully."
   });
 };
 
 export const generateResponse = async (message, streamCallback) => {
   try {
-    const pageContext = window.location.pathname || "/";
-    const userMessage = visitorMode !== "general" ? `${message} (I am a ${visitorMode})` : message;
+    const userMessage = message;
 
-    const response = await fetch("http://localhost:8000/api/chat", {
+    const response = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         message: userMessage,
-        page: pageContext
+        mode: visitorMode
       })
     });
 
@@ -37,20 +42,14 @@ export const generateResponse = async (message, streamCallback) => {
       throw new Error("Server error");
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let fullText = "";
+    const data = await response.json();
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      const chunk = decoder.decode(value, { stream: true });
-      fullText += chunk;
-      streamCallback(fullText);
-    }
+    // Since backend returns full answer (not streaming),
+    // we send it directly to UI
+    streamCallback(data.answer);
 
   } catch (error) {
-    streamCallback("I cannot connect to the local AI model. Please ensure Ollama is running.");
+    console.error("Backend connection error:", error);
+    streamCallback("⚠️ AI backend is currently unavailable. Please try again later.");
   }
 };
