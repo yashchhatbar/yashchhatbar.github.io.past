@@ -193,6 +193,28 @@ window.askSuggestion = (q) => {
 
 
 /* ================================
+Visitor Mode Handler (ADD THIS)
+================================ */
+
+let visitorMode = "general";
+
+window.setMode = (mode) => {
+  visitorMode = mode;
+
+  const container = document.getElementById("ai-messages");
+  if (!container) return;
+
+  container.insertAdjacentHTML("beforeend", `
+  <div class="chat-bubble ai">
+    Mode set to <b>${mode}</b>. You can now ask specific questions.
+  </div>
+  `);
+
+  scrollChat();
+};
+
+
+/* ================================
 Events
 ================================ */
 
