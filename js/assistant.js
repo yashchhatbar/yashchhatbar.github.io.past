@@ -134,8 +134,13 @@ Suggestion Helper
 window.askSuggestion = (q) => {
   const input = document.getElementById("ai-input");
   if (!input) return;
+
   input.value = q;
-  document.getElementById("ai-send").click();
+
+  // Directly call processQuestion for reliability
+  processQuestion(q);
+
+  input.value = "";
 };
 
 
@@ -207,10 +212,6 @@ const processQuestion = async (question) => {
 
   scrollChat();
 
-  /* ================================
-     Instant small-talk responses
-  ================================ */
-
   if (["hi", "hello", "hey"].includes(q.trim())) {
     container.insertAdjacentHTML(
       "beforeend",
@@ -220,40 +221,11 @@ const processQuestion = async (question) => {
     return;
   }
 
-  /* ================================
-     Instant Portfolio Responses
-  ================================ */
-
-  const portfolioKeywords = ["project", "skill", "experience", "about", "contact"];
-
-  if (portfolioKeywords.some(k => q.includes(k))) {
-
-    const bubble = document.createElement("div");
-    bubble.className = "chat-bubble ai";
-
-    if (q.includes("project")) bubble.innerHTML = renderProjects();
-    if (q.includes("skill")) bubble.innerHTML = renderSkills();
-    if (q.includes("experience")) bubble.innerHTML = renderExperience();
-    if (q.includes("about")) bubble.innerHTML = renderAbout();
-    if (q.includes("contact")) bubble.innerHTML = renderContact();
-
-    container.appendChild(bubble);
-    scrollChat();
-    return;
-  }
-
-  /* ================================
-     AI Fallback (Only if needed)
-  ================================ */
-
   const typingBubble = createTypingBubble();
   container.appendChild(typingBubble);
   scrollChat();
 
-  await new Promise(resolve => setTimeout(resolve, 50));
-
   try {
-
     const response = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -316,6 +288,13 @@ const setupEvents = () => {
     }
   });
 };
+
+
+/* ================================
+Expose Globally (CRITICAL FIX)
+================================ */
+
+window.processQuestion = processQuestion;
 
 
 /* ================================
