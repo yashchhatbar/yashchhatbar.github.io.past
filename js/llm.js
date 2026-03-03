@@ -3,29 +3,70 @@
 
 let visitorMode = "general";
 
-// 🔥 IMPORTANT: Production Backend URL
+/* =================================
+Backend URL
+================================= */
+
 const BACKEND_URL =
   window.location.hostname === "localhost"
     ? "http://localhost:8000"
     : "https://yashchhatbar-github-io-backend.onrender.com";
 
+
+/* =================================
+Set Visitor Mode
+================================= */
+
 export const setVisitorMode = (mode) => {
   visitorMode = mode;
 };
 
+
+/* =================================
+Initialize Context
+================================= */
+
 export const initializeContext = () => {
-  // Context is handled fully by backend RAG service
+  // Context handled by backend RAG service
 };
+
+
+/* =================================
+Load Model (Backend Ready Check)
+================================= */
 
 export const loadModel = async (progressCallback = () => {}) => {
   progressCallback({
-    text: "Connected to AI backend successfully."
+    text: "Connected to AI backend."
   });
 };
 
+
+/* =================================
+Generate Response
+================================= */
+
 export const generateResponse = async (message, streamCallback) => {
+
+  const userMessage = message.trim().toLowerCase();
+
+  /* =================================
+     ⚡ Instant Small Talk Handling
+  ================================= */
+
+  if (["hi", "hello", "hey"].includes(userMessage)) {
+    streamCallback("Hey there! 👋 Ask me about Yash's projects, skills, or experience.");
+    return;
+  }
+
+  /* =================================
+     Backend Call (with timeout)
+  ================================= */
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000); // 15s max
+
   try {
-    const userMessage = message;
 
     const response = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
@@ -33,10 +74,14 @@ export const generateResponse = async (message, streamCallback) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: userMessage,
-        mode: visitorMode
-      })
+        message: message,
+        mode: visitorMode,
+        max_tokens: 200   // 🔥 Speed improvement
+      }),
+      signal: controller.signal
     });
+
+    clearTimeout(timeout);
 
     if (!response.ok) {
       throw new Error("Server error");
@@ -44,12 +89,19 @@ export const generateResponse = async (message, streamCallback) => {
 
     const data = await response.json();
 
-    // Since backend returns full answer (not streaming),
-    // we send it directly to UI
+    if (!data.answer || data.answer.trim() === "") {
+      streamCallback("I'm here to help! Try asking about projects, skills, or experience.");
+      return;
+    }
+
     streamCallback(data.answer);
 
   } catch (error) {
+
     console.error("Backend connection error:", error);
-    streamCallback("⚠️ AI backend is currently unavailable. Please try again later.");
+
+    streamCallback(
+      "⚠️ AI backend is currently waking up or unavailable. Please try again in a few seconds."
+    );
   }
 };
