@@ -1,0 +1,22 @@
+{
+    "experience":[
+      {
+        "company":"Intelivita Private Limited",
+        "role":"AIML Intern",
+        "period":"Jan 2026 – Present",
+        "details":"Worked on ML-driven solutions and collaborated with cross-functional teams."
+      },
+      {
+        "company":"InfoLabz IT Services Pvt. Ltd.",
+        "role":"Data Analyst & ML Intern",
+        "period":"May 2025 – June 2025",
+        "details":"Performed data analysis, visualization, and machine learning model development."
+      },
+      {
+        "company":"Direct Leadz",
+        "role":"Web Developer",
+        "period":"Feb 2023 – Sep 2023",
+        "details":"Worked on frontend and backend web development."
+      }
+    ]
+  }

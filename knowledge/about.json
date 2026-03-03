@@ -1,0 +1,13 @@
+{
+    "about":{
+      "name":"Yash Chhatbar",
+      "title":"AI & Machine Learning Developer",
+      "focus":[
+        "Machine Learning",
+        "AI Systems",
+        "Data Analysis",
+        "Computer Vision"
+      ],
+      "goal":"Build intelligent AI systems that solve real world problems."
+    }
+  }

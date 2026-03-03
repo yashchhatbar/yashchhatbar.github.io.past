@@ -1,0 +1,46 @@
+{
+    "skills":{
+      "programming":[
+        "Python",
+        "SQL",
+        "JavaScript"
+      ],
+      "machine_learning_ai":[
+        "Machine Learning",
+        "Deep Learning",
+        "Computer Vision",
+        "Feature Engineering",
+        "Model Evaluation"
+      ],
+      "libraries_frameworks":[
+        "TensorFlow",
+        "PyTorch",
+        "Scikit-learn",
+        "OpenCV",
+        "Pandas",
+        "NumPy"
+      ],
+      "llm_ai_systems":[
+        "OpenAI APIs",
+        "Prompt Engineering",
+        "RAG Pipelines",
+        "Embeddings",
+        "LangChain",
+        "FAISS"
+      ],
+      "data_visualization":[
+        "Power BI",
+        "Excel",
+        "EDA",
+        "Data Cleaning"
+      ],
+      "backend_tools":[
+        "Flask",
+        "FastAPI",
+        "REST APIs",
+        "Streamlit",
+        "Git",
+        "GitHub"
+      ]
+    }
+  }
