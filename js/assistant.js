@@ -1,5 +1,5 @@
 /* ================================
-Backend URL (ADDED ONLY THIS)
+Backend URL
 ================================ */
 
 const BACKEND_URL =
@@ -21,22 +21,19 @@ const KNOWLEDGE_FILES = {
 };
 
 let knowledgeCache = {};
-
+let visitorMode = "general";
 
 
 /* ================================
-Scroll chat automatically
+Scroll Chat
 ================================ */
 
 const scrollChat = () => {
-
   const container = document.getElementById("ai-messages");
   if (!container) return;
-
   requestAnimationFrame(() => {
     container.scrollTop = container.scrollHeight;
   });
-
 };
 
 
@@ -45,7 +42,6 @@ Clean AI Output
 ================================ */
 
 const cleanAIResponse = (text) => {
-
   if (!text) return "";
 
   let cleaned = text
@@ -63,7 +59,6 @@ const cleanAIResponse = (text) => {
   cleaned = sentences.slice(0, 2).join(" ");
 
   return cleaned.replace(/\n/g, "<br>");
-
 };
 
 
@@ -72,18 +67,14 @@ Load Knowledge
 ================================ */
 
 const loadKnowledge = async () => {
-
   for (const key in KNOWLEDGE_FILES) {
-
     try {
       const res = await fetch(KNOWLEDGE_FILES[key]);
       knowledgeCache[key] = res.ok ? await res.json() : {};
     } catch {
       knowledgeCache[key] = {};
     }
-
   }
-
 };
 
 
@@ -97,125 +88,150 @@ const injectAssistantUI = () => {
   wrapper.id = "ai-assistant-wrapper";
 
   wrapper.innerHTML = `
-<div id="ai-assistant-window">
+  <div id="ai-assistant-window">
 
-<div class="assistant-header">
-<i class="fas fa-robot"></i> AI Portfolio Assistant
-<button class="assistant-close" id="ai-close">
-<i class="fas fa-times"></i>
-</button>
-</div>
+    <div class="assistant-header">
+      <i class="fas fa-robot"></i> AI Portfolio Assistant
+      <button class="assistant-close" id="ai-close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
 
-<div class="assistant-messages" id="ai-messages"></div>
+    <div class="assistant-messages" id="ai-messages"></div>
 
-<div class="assistant-input-area">
-<input id="ai-input" placeholder="Ask about projects, skills..." autocomplete="off"/>
-<button id="ai-send">Send</button>
-</div>
+    <div class="assistant-input-area">
+      <input id="ai-input" placeholder="Ask about projects, skills..." autocomplete="off"/>
+      <button id="ai-send">Send</button>
+    </div>
 
-</div>
+  </div>
 
-<button id="ai-assistant-toggle">
-<i class="icon-chat fas fa-comment-dots"></i>
-<i class="icon-close fas fa-chevron-down"></i>
-</button>
-`;
+  <button id="ai-assistant-toggle">
+    <i class="icon-chat fas fa-comment-dots"></i>
+    <i class="icon-close fas fa-chevron-down"></i>
+  </button>
+  `;
 
   document.body.appendChild(wrapper);
-
   setupEvents();
 };
 
 
-
 /* ================================
-Welcome Message
+Typing Indicator Helper
 ================================ */
 
-const sendWelcomeMessage = () => {
-
-  const container = document.getElementById("ai-messages");
-  if (!container) return;
-
-  container.insertAdjacentHTML("beforeend", `
-<div class="chat-bubble ai">
-👋 Hi! I'm Yash's AI assistant.<br><br>
-Who are you?
-<div class="assistant-suggestions">
-<button class="suggestion-btn recruiter" onclick="setMode('recruiter')">👔 Recruiter</button>
-<button class="suggestion-btn developer" onclick="setMode('developer')">💻 Developer</button>
-<button class="suggestion-btn student" onclick="setMode('student')">🎓 Student</button>
-</div>
-</div>
-`);
+const createTypingBubble = () => {
+  const div = document.createElement("div");
+  div.className = "chat-bubble ai";
+  div.innerHTML = `
+    <div class="typing">
+      <span></span><span></span><span></span>
+    </div>
+  `;
+  return div;
 };
 
 
 /* ================================
-Visitor Mode
+Process Question
 ================================ */
 
-const showVisitorOptions = () => {
+const processQuestion = async (question) => {
 
+  const q = question.toLowerCase();
   const container = document.getElementById("ai-messages");
   if (!container) return;
 
-  container.insertAdjacentHTML("beforeend", `
-<div class="chat-bubble ai">
-Great! Ask about:
-<div class="assistant-suggestions">
-<button class="suggestion-btn" onclick="askSuggestion('Show me your projects')">Projects</button>
-<button class="suggestion-btn" onclick="askSuggestion('What skills do you have')">Skills</button>
-<button class="suggestion-btn" onclick="askSuggestion('Explain your experience')">Experience</button>
-<button class="suggestion-btn" onclick="askSuggestion('Tell me about yourself')">About</button>
-<button class="suggestion-btn" onclick="askSuggestion('How can I contact you')">Contact</button>
-</div>
-</div>
-`);
+  container.insertAdjacentHTML(
+    "beforeend",
+    `<div class="chat-bubble user">${question}</div>`
+  );
 
   scrollChat();
-};
 
+  /* ======================================
+     ⚡ INSTANT STATIC RESPONSES
+  ====================================== */
 
-/* ================================
-Suggestion Helper
-================================ */
+  const staticBubble = document.createElement("div");
+  staticBubble.className = "chat-bubble ai";
 
-window.askSuggestion = (q) => {
+  if (q.includes("project")) {
+    staticBubble.innerHTML = renderProjects();
+    container.appendChild(staticBubble);
+    scrollChat();
+    return;
+  }
 
-  const input = document.getElementById("ai-input");
-  if (!input) return;
+  if (q.includes("skill")) {
+    staticBubble.innerHTML = renderSkills();
+    container.appendChild(staticBubble);
+    scrollChat();
+    return;
+  }
 
-  input.value = q;
-  document.getElementById("ai-send").click();
+  if (q.includes("experience")) {
+    staticBubble.innerHTML = renderExperience();
+    container.appendChild(staticBubble);
+    scrollChat();
+    return;
+  }
 
-};
+  if (q.includes("about")) {
+    staticBubble.innerHTML = renderAbout();
+    container.appendChild(staticBubble);
+    scrollChat();
+    return;
+  }
 
+  if (q.includes("contact")) {
+    staticBubble.innerHTML = renderContact();
+    container.appendChild(staticBubble);
+    scrollChat();
+    return;
+  }
 
-/* ================================
-Visitor Mode Handler (ADD THIS)
-================================ */
+  /* ======================================
+     🤖 AI FALLBACK
+  ====================================== */
 
-let visitorMode = "general";
+  const typingBubble = createTypingBubble();
+  container.appendChild(typingBubble);
+  scrollChat();
 
-window.setMode = (mode) => {
-  visitorMode = mode;
+  // Allow UI to render BEFORE fetch
+  await new Promise(resolve => setTimeout(resolve, 50));
 
-  const container = document.getElementById("ai-messages");
-  if (!container) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
 
-  container.insertAdjacentHTML("beforeend", `
-  <div class="chat-bubble ai">
-  Great! Ask about:
-  <div class="assistant-suggestions">
-  <button class="suggestion-btn" onclick="askSuggestion('Show me your projects')">Projects</button>
-  <button class="suggestion-btn" onclick="askSuggestion('What skills do you have')">Skills</button>
-  <button class="suggestion-btn" onclick="askSuggestion('Explain your experience')">Experience</button>
-  <button class="suggestion-btn" onclick="askSuggestion('Tell me about yourself')">About</button>
-  <button class="suggestion-btn" onclick="askSuggestion('How can I contact you')">Contact</button>
-  </div>
-  </div>
-  `);
+  try {
+
+    const response = await fetch(`${BACKEND_URL}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: question,
+        mode: visitorMode
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) throw new Error("Backend error");
+
+    const data = await response.json();
+
+    typingBubble.innerHTML = cleanAIResponse(data.answer);
+
+  } catch (error) {
+
+    typingBubble.innerHTML =
+      "⚠️ AI assistant is temporarily unavailable. Please try again.";
+
+  }
 
   scrollChat();
 };
@@ -258,93 +274,6 @@ const setupEvents = () => {
       input.value = "";
     }
   });
-
-  sendWelcomeMessage();
-};
-
-
-
-/* ================================
-Process Question
-================================ */
-
-const processQuestion = async (question) => {
-
-  const q = question.toLowerCase();
-  const container = document.getElementById("ai-messages");
-  if (!container) return;
-
-  container.insertAdjacentHTML(
-    "beforeend",
-    `<div class="chat-bubble user">${question}</div>`
-  );
-
-  scrollChat();
-
-  const bubble = document.createElement("div");
-  bubble.className = "chat-bubble ai";
-  container.appendChild(bubble);
-
-  /* ======================================
-     ⚡ INSTANT PORTFOLIO RESPONSES
-     ====================================== */
-
-  if (q.includes("project")) {
-    bubble.innerHTML = renderProjects();
-    scrollChat();
-    return;
-  }
-
-  if (q.includes("skill")) {
-    bubble.innerHTML = renderSkills();
-    scrollChat();
-    return;
-  }
-
-  if (q.includes("experience")) {
-    bubble.innerHTML = renderExperience();
-    scrollChat();
-    return;
-  }
-
-  if (q.includes("about")) {
-    bubble.innerHTML = renderAbout();
-    scrollChat();
-    return;
-  }
-
-  if (q.includes("contact")) {
-    bubble.innerHTML = renderContact();
-    scrollChat();
-    return;
-  }
-
-  /* ======================================
-     🤖 AI FALLBACK (ONLY WHEN NEEDED)
-     ====================================== */
-
-  bubble.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
-
-  try {
-    const response = await fetch(`${BACKEND_URL}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: question,
-        mode: visitorMode
-      })
-    });
-
-    if (!response.ok) throw new Error("Backend error");
-
-    const data = await response.json();
-    bubble.innerHTML = cleanAIResponse(data.answer);
-
-  } catch (error) {
-    bubble.innerHTML = "AI assistant is temporarily unavailable.";
-  }
-
-  scrollChat();
 };
 
 
@@ -353,8 +282,6 @@ Initialize
 ================================ */
 
 document.addEventListener("DOMContentLoaded", async () => {
-
-  injectAssistantUI();   // 🔥 moved BEFORE loadKnowledge
+  injectAssistantUI();
   await loadKnowledge();
-
 });
