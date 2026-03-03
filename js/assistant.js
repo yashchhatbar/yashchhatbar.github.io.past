@@ -285,7 +285,43 @@ const processQuestion = async (question) => {
   bubble.className = "chat-bubble ai";
   container.appendChild(bubble);
 
-  /* ===== AI fallback ===== */
+  /* ======================================
+     ⚡ INSTANT PORTFOLIO RESPONSES
+     ====================================== */
+
+  if (q.includes("project")) {
+    bubble.innerHTML = renderProjects();
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("skill")) {
+    bubble.innerHTML = renderSkills();
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("experience")) {
+    bubble.innerHTML = renderExperience();
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("about")) {
+    bubble.innerHTML = renderAbout();
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("contact")) {
+    bubble.innerHTML = renderContact();
+    scrollChat();
+    return;
+  }
+
+  /* ======================================
+     🤖 AI FALLBACK (ONLY WHEN NEEDED)
+     ====================================== */
 
   bubble.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
 
