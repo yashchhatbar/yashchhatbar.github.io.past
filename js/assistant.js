@@ -212,14 +212,90 @@ const processQuestion = async (question) => {
 
   scrollChat();
 
+  /* ============================
+     Instant Small Talk
+  ============================ */
+
   if (["hi", "hello", "hey"].includes(q.trim())) {
     container.insertAdjacentHTML(
       "beforeend",
-      `<div class="chat-bubble ai">Hey there! 👋 Ask me about Yash's projects, skills, or experience.</div>`
+      `<div class="chat-bubble ai">
+        Hey there! 👋 Ask me about my projects, skills, or experience.
+      </div>`
     );
     scrollChat();
     return;
   }
+
+  /* ============================
+     Instant Portfolio Handling
+  ============================ */
+
+  if (q.includes("project")) {
+    container.insertAdjacentHTML(
+      "beforeend",
+      `<div class="chat-bubble ai">
+        Here are some of my key projects:
+        <br><br>
+        • Face De-duplication & User Authentication  
+        • Sales Data Analysis (SQL + Power BI)  
+        • Placement Analysis Dashboard  
+        • AI Interview Simulation Assistant  
+        <br><br>
+        Would you like details about any specific project?
+      </div>`
+    );
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("skill")) {
+    container.insertAdjacentHTML(
+      "beforeend",
+      `<div class="chat-bubble ai">
+        My core skills include:
+        <br><br>
+        • Python (ML, APIs, Data Analysis)  
+        • SQL & Data Warehousing  
+        • Machine Learning (Regression, Classification, Clustering)  
+        • Power BI & Data Visualization  
+        • LLM Integration & RAG Systems
+      </div>`
+    );
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("experience")) {
+    container.insertAdjacentHTML(
+      "beforeend",
+      `<div class="chat-bubble ai">
+        I have hands-on experience building AI systems, data pipelines, dashboards,
+        and full-stack ML integrations — including model serving and deployment.
+      </div>`
+    );
+    scrollChat();
+    return;
+  }
+
+  if (q.includes("contact")) {
+    container.insertAdjacentHTML(
+      "beforeend",
+      `<div class="chat-bubble ai">
+        You can reach me via:
+        <br><br>
+        📧 Email: yashchhatbar@example.com  
+        💼 LinkedIn: linkedin.com/in/yashchhatbar  
+        💻 GitHub: github.com/yashchhatbar
+      </div>`
+    );
+    scrollChat();
+    return;
+  }
+
+  /* ============================
+     AI Backend Fallback
+  ============================ */
 
   const typingBubble = createTypingBubble();
   container.appendChild(typingBubble);
@@ -232,7 +308,7 @@ const processQuestion = async (question) => {
       body: JSON.stringify({
         message: question,
         mode: visitorMode,
-        max_tokens: 200
+        max_tokens: 150
       })
     });
 
