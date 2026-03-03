@@ -206,7 +206,14 @@ window.setMode = (mode) => {
 
   container.insertAdjacentHTML("beforeend", `
   <div class="chat-bubble ai">
-    Mode set to <b>${mode}</b>. You can now ask specific questions.
+  Great! Ask about:
+  <div class="assistant-suggestions">
+  <button class="suggestion-btn" onclick="askSuggestion('Show me your projects')">Projects</button>
+  <button class="suggestion-btn" onclick="askSuggestion('What skills do you have')">Skills</button>
+  <button class="suggestion-btn" onclick="askSuggestion('Explain your experience')">Experience</button>
+  <button class="suggestion-btn" onclick="askSuggestion('Tell me about yourself')">About</button>
+  <button class="suggestion-btn" onclick="askSuggestion('How can I contact you')">Contact</button>
+  </div>
   </div>
   `);
 
@@ -253,7 +260,6 @@ const setupEvents = () => {
   });
 
   sendWelcomeMessage();
-  showVisitorOptions();
 };
 
 
@@ -287,7 +293,10 @@ const processQuestion = async (question) => {
     const response = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: question })
+      body: JSON.stringify({
+        message: question,
+        mode: visitorMode
+      })
     });
 
     if (!response.ok) throw new Error("Backend error");
