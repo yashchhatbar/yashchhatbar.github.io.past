@@ -1,81 +1,74 @@
 /**
- * Chatling Enhancements Script
- * -------------------------------------
- * Features:
- * 1. Reset chatbot session on page refresh
- * 2. Auto-open chatbot after delay
- * 3. Prevent repeated auto-open
- * 4. Optional manual reset function
+ * Chatling Enhancements
+ * Reset chat on refresh + auto-open chatbot
  */
 
 (function () {
 
-    /* ---------------------------
-       Reset Chat Session
-    --------------------------- */
+    /* -----------------------------
+       RESET CHAT SESSION
+    ----------------------------- */
 
-    function resetChatSession() {
+    function resetChat() {
         try {
-            localStorage.removeItem("chtl_session");
-            localStorage.removeItem("chtl_messages");
-        } catch (e) {
-            console.warn("Chatling session reset failed:", e);
-        }
-    }
 
-    /* ---------------------------
-       Auto Open Chatbot
-    --------------------------- */
-
-    function autoOpenChatbot() {
-
-        const AUTO_OPEN_DELAY = 3000; // 3 seconds
-
-        if (!localStorage.getItem("chatbotOpened")) {
-
-            setTimeout(function () {
-
-                const chatButton = document.querySelector('[id^="chtl-widget"]');
-
-                if (chatButton) {
-                    chatButton.click();
-                    localStorage.setItem("chatbotOpened", "true");
+            Object.keys(localStorage).forEach(function (key) {
+                if (key.startsWith("chtl")) {
+                    localStorage.removeItem(key);
                 }
+            });
 
-            }, AUTO_OPEN_DELAY);
-
+        } catch (e) {
+            console.warn("Chat reset failed:", e);
         }
+    }
+
+    /* Run immediately BEFORE widget loads */
+    resetChat();
+
+
+    /* -----------------------------
+       AUTO OPEN CHATBOT
+    ----------------------------- */
+
+    function autoOpenChat() {
+
+        const delay = 3000;
+
+        setTimeout(function () {
+
+            const widget = document.querySelector('[id^="chtl-widget"]');
+
+            if (widget && !sessionStorage.getItem("chatAutoOpened")) {
+
+                widget.click();
+                sessionStorage.setItem("chatAutoOpened", "true");
+
+            }
+
+        }, delay);
 
     }
 
-    /* ---------------------------
-       Manual Reset Function
-    --------------------------- */
+    window.addEventListener("load", autoOpenChat);
+
+
+    /* -----------------------------
+       MANUAL RESET FUNCTION
+    ----------------------------- */
 
     window.startNewChat = function () {
 
-        try {
-            localStorage.removeItem("chtl_session");
-            localStorage.removeItem("chtl_messages");
-            localStorage.removeItem("chatbotOpened");
+        Object.keys(localStorage).forEach(function (key) {
+            if (key.startsWith("chtl")) {
+                localStorage.removeItem(key);
+            }
+        });
 
-            location.reload();
+        sessionStorage.removeItem("chatAutoOpened");
 
-        } catch (e) {
-            console.warn("Manual chat reset failed:", e);
-        }
+        location.reload();
 
     };
-
-    /* ---------------------------
-       Initialize on Page Load
-    --------------------------- */
-
-    window.addEventListener("load", function () {
-
-        resetChatSession();
-        autoOpenChatbot();
-
-    });
 
 })();
